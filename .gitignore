@@ -1,0 +1,49 @@
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Python y entornos virtuales
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Bases locales, respaldos y exportaciones
+*.sqlite3*
+*.db
+*.sql
+*.dump
+*.backup
+*.bak
+*.sql.gz
+backups/
+*.zip
+*.7z
+*.rar
+
+# Archivos generados, documentos y datos del consultorio
+*.log
+media/
+staticfiles/
+exports/
+*.pdf
+*.csv
+*.xlsx
+*.docx
+
+# Configuración local del editor y del sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

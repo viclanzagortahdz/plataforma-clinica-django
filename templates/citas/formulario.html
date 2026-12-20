@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+<!-- Pantalla para registrar o editar una cita. -->
+
+
+{% block title %}
+    {{ titulo }}
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Organiza el formulario dentro de la página. -->
+<div class="row">
+
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm">
+
+            <div class="card-header">
+
+                <h4 class="mb-0">
+                    {{ titulo }}
+                </h4>
+
+            </div>
+
+            <div class="card-body">
+
+                <!-- Envía los datos de la cita al servidor para guardarlos. -->
+                <form method="post">
+
+                    {% csrf_token %}
+
+
+                    <!-- Muestra errores generales del formulario. -->
+                    {% if form.non_field_errors %}
+
+                        <div class="alert alert-danger">
+
+                            {% for error in form.non_field_errors %}
+
+                                <div>
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <div class="row">
+
+                        <!-- Recorre y muestra cada campo de la cita. -->
+                        {% for field in form %}
+
+                            <div class="col-md-6 mb-3">
+
+                                <label
+                                    class="form-label"
+                                    for="{{ field.id_for_label }}"
+                                >
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+
+                                {% if field.errors %}
+
+                                    <div
+                                        class="text-danger
+                                               small mt-1"
+                                    >
+
+                                        {% for error in field.errors %}
+
+                                            <div>
+                                                {{ error }}
+                                            </div>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- Incluye los botones para guardar o cancelar. -->
+                    <div class="d-flex gap-2">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            Guardar
+                        </button>
+
+                        <a
+                            href="{% url 'citas:lista' %}"
+                            class="btn
+                                   btn-outline-secondary"
+                        >
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

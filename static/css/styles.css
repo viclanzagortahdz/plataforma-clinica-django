@@ -1,0 +1,93 @@
+/* Fondo general de las pantallas. */
+body {
+    background-color: #f8f9fa;
+}
+
+/* Resalta el nombre de la plataforma en la barra superior. */
+.navbar-brand {
+    font-weight: 600;
+}
+
+/* Define el fondo y la altura del menú lateral. */
+.sidebar {
+    background-color: #ffffff;
+    min-height: calc(100vh - 56px);
+}
+
+/* Da formato a los enlaces del menú lateral. */
+.sidebar .nav-link {
+    color: #495057;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    padding: 10px 12px;
+}
+
+/* Cambia el aspecto del enlace cuando el cursor pasa sobre él. */
+.sidebar .nav-link:hover {
+    background-color: #f1f3f5;
+    color: #0d6efd;
+}
+
+/* Resalta la sección que está abierta. */
+.sidebar .nav-link.active {
+    background-color: #0d6efd;
+    color: #ffffff;
+    font-weight: 500;
+}
+
+/* Quita el borde predeterminado de las tarjetas. */
+.card {
+    border: 0;
+}
+
+/* Da formato a los encabezados de las tarjetas. */
+.card-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e9ecef;
+}
+
+/* Evita que los títulos de las tablas se partan en varias líneas. */
+.table th {
+    white-space: nowrap;
+}
+
+/* Resalta las etiquetas de los formularios. */
+.form-label {
+    font-weight: 500;
+}
+
+/* Da formato a los mensajes de validación de Django. */
+.errorlist {
+    margin: 5px 0 0;
+    padding-left: 0;
+    list-style: none;
+    color: #dc3545;
+    font-size: 0.875rem;
+}
+
+/* Define el peso de letra de los títulos de página. */
+.page-title {
+    font-weight: 600;
+}
+
+/* Da formato a los mensajes cuando no hay resultados. */
+.empty-state {
+    padding: 30px;
+    text-align: center;
+    color: #6c757d;
+}
+
+/* Establece un ancho mínimo para las etiquetas de estado. */
+.status-badge {
+    min-width: 90px;
+}
+
+/* Ajustes de presentación para pantallas pequeñas. */
+@media (max-width: 767.98px) {
+
+    .sidebar {
+        min-height: auto;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+}

@@ -1,0 +1,512 @@
+{% extends "base.html" %}
+<!-- Panel principal con indicadores y accesos según el rol del usuario. -->
+
+
+{% block title %}
+    Inicio
+{% endblock %}
+
+
+{% block content %}
+
+
+<div class="mb-4">
+
+    <!-- Muestra el título del panel y el nombre y rol del usuario. -->
+    <h1>
+        Panel principal
+    </h1>
+
+    <p class="text-muted mb-0">
+
+        Bienvenido,
+
+        <strong>
+            {{ user.get_full_name|default:user.username }}
+        </strong>
+
+        {% if user.rol %}
+
+            · {{ user.get_rol_display }}
+
+        {% endif %}
+
+    </p>
+
+</div>
+
+
+<!-- ============================= -->
+<!-- Agrupa los indicadores principales de la plataforma. -->
+<!-- INDICADORES -->
+<!-- ============================= -->
+
+<div class="row g-4 mb-4">
+
+
+    <!-- PACIENTES -->
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <h6 class="text-muted">
+                    Pacientes activos
+                </h6>
+
+                <div class="display-6">
+                    {{ total_pacientes }}
+                </div>
+
+                <a
+                    href="{% url 'pacientes:lista' %}"
+                    class="btn btn-sm
+                           btn-outline-primary
+                           mt-3"
+                >
+                    Ver pacientes
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CITAS DE HOY -->
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <h6 class="text-muted">
+                    Citas de hoy
+                </h6>
+
+                <div class="display-6">
+                    {{ total_citas_hoy }}
+                </div>
+
+                <a
+                    href="{% url 'citas:lista' %}?fecha={{ hoy|date:'Y-m-d' }}"
+                    class="btn btn-sm
+                           btn-outline-primary
+                           mt-3"
+                >
+                    Ver agenda
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CITAS PROGRAMADAS -->
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <h6 class="text-muted">
+                    Programadas hoy
+                </h6>
+
+                <div class="display-6">
+                    {{ citas_programadas_hoy }}
+                </div>
+
+                <a
+                    href="{% url 'citas:crear' %}"
+                    class="btn btn-sm
+                           btn-outline-primary
+                           mt-3"
+                >
+                    Nueva cita
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SOLO MÉDICO -->
+
+    <!-- Agrega el indicador de consultas, que solo corresponde al médico. -->
+    {% if user.rol == "MEDICO" %}
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Consultas de hoy
+                    </h6>
+
+                    <div class="display-6">
+                        {{ total_consultas_hoy }}
+                    </div>
+
+                    <a
+                        href="{% url 'pacientes:lista' %}"
+                        class="btn btn-sm
+                               btn-outline-primary
+                               mt-3"
+                    >
+                        Buscar expediente
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+</div>
+
+
+<!-- ============================= -->
+<!-- Presenta accesos a las funciones más utilizadas. -->
+<!-- ACCESOS RÁPIDOS -->
+<!-- ============================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+
+        <strong>
+            Accesos rápidos
+        </strong>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="d-flex
+                    flex-wrap
+                    gap-2">
+
+
+            <a
+                href="{% url 'pacientes:crear' %}"
+                class="btn btn-primary"
+            >
+                Registrar paciente
+            </a>
+
+
+            <a
+                href="{% url 'citas:crear' %}"
+                class="btn btn-primary"
+            >
+                Registrar cita
+            </a>
+
+
+            <a
+                href="{% url 'pacientes:lista' %}"
+                class="btn btn-outline-secondary"
+            >
+                Buscar paciente
+            </a>
+
+
+            <a
+                href="{% url 'citas:lista' %}"
+                class="btn btn-outline-secondary"
+            >
+                Ver citas
+            </a>
+
+
+            {% if user.rol == "MEDICO" %}
+
+                <a
+                    href="{% url 'pacientes:lista' %}"
+                    class="btn btn-outline-success"
+                >
+                    Abrir expediente
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ============================= -->
+<!-- PRÓXIMAS CITAS -->
+<!-- ============================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div
+        class="card-header
+               d-flex
+               justify-content-between
+               align-items-center"
+    >
+
+        <strong>
+            <!-- Muestra las próximas citas programadas. -->
+            Próximas citas
+        </strong>
+
+        <a
+            href="{% url 'citas:lista' %}"
+            class="btn btn-sm
+                   btn-outline-secondary"
+        >
+            Ver todas
+        </a>
+
+    </div>
+
+
+    <div class="card-body">
+
+        {% if proximas_citas %}
+
+            <div class="table-responsive">
+
+                <table
+                    class="table
+                           table-hover
+                           align-middle"
+                >
+
+                    <thead>
+
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Paciente</th>
+
+                            {% if user.rol != "MEDICO" %}
+                                <th>Médico</th>
+                            {% endif %}
+
+                            <th>Motivo</th>
+                            <th></th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        <!-- Recorre las próximas citas para mostrarlas en la tabla. -->
+                        {% for cita in proximas_citas %}
+
+                            <tr>
+
+                                <td>
+                                    {{ cita.fecha|date:"d/m/Y" }}
+                                </td>
+
+                                <td>
+                                    {{ cita.hora|time:"H:i" }}
+                                </td>
+
+                                <td>
+
+                                    {{ cita.paciente.nombre_completo }}
+
+                                    <div class="small text-muted">
+
+                                        {{ cita.paciente.numero_expediente }}
+
+                                    </div>
+
+                                </td>
+
+
+                                {% if user.rol != "MEDICO" %}
+
+                                    <td>
+
+                                        {{ cita.medico.usuario.get_full_name|default:cita.medico.usuario.username }}
+
+                                    </td>
+
+                                {% endif %}
+
+
+                                <td>
+                                    {{ cita.motivo }}
+                                </td>
+
+
+                                <td class="text-end">
+
+                                    <a
+                                        href="{% url 'pacientes:detalle' cita.paciente.pk %}"
+                                        class="btn btn-sm
+                                               btn-outline-primary"
+                                    >
+                                        Paciente
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="text-muted mb-0">
+
+                No existen próximas citas programadas.
+
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- ============================= -->
+<!-- Sección con las consultas recientes del médico. -->
+<!-- CONSULTAS RECIENTES -->
+<!-- SOLO MÉDICO -->
+<!-- ============================= -->
+
+{% if user.rol == "MEDICO" %}
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+
+            <strong>
+                Consultas recientes
+            </strong>
+
+        </div>
+
+
+        <div class="card-body">
+
+            {% if consultas_recientes %}
+
+                <div class="table-responsive">
+
+                    <table
+                        class="table
+                               table-hover
+                               align-middle"
+                    >
+
+                        <thead>
+
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Paciente</th>
+                                <th>Motivo</th>
+                                <th></th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            <!-- Recorre las consultas recientes para mostrarlas en el panel. -->
+                            {% for consulta in consultas_recientes %}
+
+                                <tr>
+
+                                    <td>
+
+                                        {{ consulta.fecha_hora|date:"d/m/Y H:i" }}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {{ consulta.expediente.paciente.nombre_completo }}
+
+                                        <div class="small text-muted">
+
+                                            {{ consulta.expediente.paciente.numero_expediente }}
+
+                                        </div>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {{ consulta.motivo_consulta }}
+
+                                    </td>
+
+
+                                    <td class="text-end">
+
+                                        <a
+                                            href="{% url 'consultas:detalle' consulta.pk %}"
+                                            class="btn btn-sm
+                                                   btn-outline-primary"
+                                        >
+                                            Ver consulta
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <p class="text-muted mb-0">
+
+                    No existen consultas registradas.
+
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+{% endif %}
+
+
+{% endblock %}

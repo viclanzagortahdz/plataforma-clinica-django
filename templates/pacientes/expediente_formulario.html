@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+<!-- Pantalla para editar la información general del expediente. -->
+
+
+{% block title %}
+    Editar expediente
+{% endblock %}
+
+
+{% block content %}
+
+<div class="row">
+
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm">
+
+            <div class="card-header">
+
+                <h4 class="mb-0">
+                    Información clínica
+                </h4>
+
+            </div>
+
+
+            <div class="card-body">
+
+                <!-- Muestra a qué paciente pertenece el expediente que se está editando. -->
+                <p class="text-muted">
+
+                    {{ paciente.numero_expediente }}
+                    -
+                    {{ paciente.nombre_completo }}
+
+                </p>
+
+
+                <!-- Envía los cambios del expediente al servidor. -->
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    <!-- Muestra los campos disponibles para editar la información clínica. -->
+                    {% for field in form %}
+
+                        <div class="mb-3">
+
+                            <label
+                                class="form-label"
+                                for="{{ field.id_for_label }}"
+                            >
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% for error in field.errors %}
+
+                                <div class="text-danger small">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+
+                    <!-- Botones para guardar o cancelar la edición. -->
+                    <div class="d-flex gap-2">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            Guardar
+                        </button>
+
+                        <a
+                            href="{% url 'pacientes:expediente' paciente.pk %}"
+                            class="btn btn-outline-secondary"
+                        >
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

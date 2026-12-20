@@ -1,0 +1,210 @@
+{% load static %}
+<!-- Plantilla general que comparten las pantallas de la plataforma. -->
+
+<!DOCTYPE html>
+<html lang="es">
+<!-- Configura el título, la adaptación a pantallas y los estilos generales. -->
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>
+        {% block title %}
+            Plataforma Clínica
+        {% endblock %}
+    </title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/styles.css' %}"
+    >
+</head>
+
+<body>
+
+<!-- Muestra el menú y el contenido interno solamente a usuarios que iniciaron sesión. -->
+{% if user.is_authenticated %}
+
+<!-- Barra superior con el nombre de la plataforma, usuario y cierre de sesión. -->
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+
+        <a
+            class="navbar-brand"
+            href="{% url 'dashboard' %}"
+        >
+            Plataforma Clínica
+        </a>
+
+        <div class="d-flex align-items-center text-white">
+
+            <span class="me-3">
+                {{ user.get_full_name|default:user.username }}
+
+                {% if user.rol %}
+                    - {{ user.get_rol_display }}
+                {% endif %}
+            </span>
+
+            <form
+                method="post"
+                action="{% url 'logout' %}"
+            >
+                {% csrf_token %}
+
+                <button
+                    type="submit"
+                    class="btn btn-outline-light btn-sm"
+                >
+                    Cerrar sesión
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+</nav>
+
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Menú lateral con accesos a los módulos disponibles. -->
+        <aside
+            class="col-md-2 sidebar p-3 border-end"
+                >
+
+                <nav class="nav flex-column">
+
+                    <a
+                        class="nav-link
+                        {% if request.resolver_match.url_name == 'dashboard' %}
+                            active
+                        {% endif %}"
+                        href="{% url 'dashboard' %}"
+                    >
+                        Inicio
+                    </a>
+
+
+                    <a
+                        class="nav-link
+                        {% if request.resolver_match.namespace == 'pacientes' %}
+                            active
+                        {% endif %}"
+                        href="{% url 'pacientes:lista' %}"
+                    >
+                        Pacientes
+                    </a>
+
+
+                    <a
+                        class="nav-link
+                        {% if request.resolver_match.namespace == 'citas' %}
+                            active
+                        {% endif %}"
+                        href="{% url 'citas:lista' %}"
+                    >
+                        Citas
+                    </a>
+
+
+                    <!-- Los enlaces de consultas y recetas se muestran únicamente al médico. -->
+                    {% if user.rol == "MEDICO" %}
+
+                        <hr>
+
+                        <a
+                            class="nav-link
+                            {% if request.resolver_match.namespace == 'consultas' %}
+                                active
+                            {% endif %}"
+                            href="{% url 'consultas:lista' %}"
+                        >
+                            Consultas
+                        </a>
+
+
+                        <a
+                            class="nav-link
+                            {% if request.resolver_match.namespace == 'recetas' %}
+                                active
+                            {% endif %}"
+                            href="{% url 'recetas:lista' %}"
+                        >
+                            Recetas
+                        </a>
+
+                    {% endif %}
+
+                </nav>
+
+        </aside>
+
+
+        <!-- Área donde se muestra el contenido de cada pantalla. -->
+        <main class="col-md-10 p-4">
+
+            <!-- Presenta avisos de éxito o error enviados desde las vistas. -->
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div
+                        class="alert
+                            alert-{{ message.tags|default:'info' }}
+                            alert-dismissible
+                            fade
+                            show"
+                        role="alert"
+                    >
+
+                        {{ message }}
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Cerrar"
+                        ></button>
+
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+            
+            <!-- Espacio que cada pantalla reemplaza con su contenido. -->
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+</div>
+
+{% else %}
+
+    <!-- Espacio reservado para pantallas públicas, como el inicio de sesión. -->
+    {% block unauthenticated_content %}
+    {% endblock %}
+
+{% endif %}
+
+
+<!-- Carga las funciones de Bootstrap usadas por los menús y botones. -->
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+></script>
+
+</body>
+</html>

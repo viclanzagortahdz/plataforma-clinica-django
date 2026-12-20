@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+<!-- Pantalla para registrar o editar un antecedente clínico. -->
+
+
+{% block title %}
+    {{ titulo }}
+{% endblock %}
+
+
+{% block content %}
+
+<div class="row">
+
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm">
+
+            <div class="card-header">
+
+                <h4 class="mb-0">
+                    {{ titulo }}
+                </h4>
+
+            </div>
+
+
+            <div class="card-body">
+
+                <!-- Identifica al paciente al que pertenece el antecedente. -->
+                <p class="text-muted">
+
+                    {{ paciente.numero_expediente }}
+                    -
+                    {{ paciente.nombre_completo }}
+
+                </p>
+
+
+                <!-- Envía los datos del antecedente para guardarlos. -->
+                <form method="post">
+
+                    {% csrf_token %}
+
+
+                    <!-- Muestra cada campo y adapta la presentación si es una casilla de selección. -->
+                    {% for field in form %}
+
+                        {% if field.field.widget.input_type == "checkbox" %}
+
+                            <div class="form-check mb-3">
+
+                                {{ field }}
+
+                                <label
+                                    class="form-check-label"
+                                    for="{{ field.id_for_label }}"
+                                >
+                                    {{ field.label }}
+                                </label>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="mb-3">
+
+                                <label
+                                    class="form-label"
+                                    for="{{ field.id_for_label }}"
+                                >
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                            </div>
+
+                        {% endif %}
+
+
+                        {% for error in field.errors %}
+
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+
+                        {% endfor %}
+
+                    {% endfor %}
+
+
+                    <!-- Botones para guardar los cambios o volver al expediente. -->
+                    <div class="d-flex gap-2">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            Guardar
+                        </button>
+
+                        <a
+                            href="{% url 'pacientes:expediente' paciente.pk %}"
+                            class="btn btn-outline-secondary"
+                        >
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

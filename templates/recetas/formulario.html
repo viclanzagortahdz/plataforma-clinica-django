@@ -1,0 +1,433 @@
+{% extends "base.html" %}
+<!-- Pantalla para crear una receta y agregar uno o varios medicamentos. -->
+
+
+{% block title %}
+    Nueva receta
+{% endblock %}
+
+
+{% block content %}
+
+<div class="mb-4">
+
+    <h1>Nueva receta médica</h1>
+
+    <div class="text-muted">
+        {{ paciente.numero_expediente }}
+        -
+        {{ paciente.nombre_completo }}
+    </div>
+
+</div>
+
+
+<!-- Muestra la consulta y el médico relacionados con la receta. -->
+<div class="alert alert-light border">
+
+    <strong>Consulta:</strong>
+    {{ consulta.fecha_hora|date:"d/m/Y H:i" }}
+
+    <br>
+
+    <strong>Médico:</strong>
+    {{ consulta.medico.usuario.get_full_name }}
+
+</div>
+
+
+<!-- Envía al servidor las indicaciones y los medicamentos. -->
+<form method="post">
+
+    {% csrf_token %}
+
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+            <strong>
+                <!-- Sección para capturar indicaciones generales de la receta. -->
+                Indicaciones generales
+            </strong>
+        </div>
+
+        <div class="card-body">
+
+            {% for field in receta_form %}
+
+                <div class="mb-3">
+
+                    <label
+                        class="form-label"
+                        for="{{ field.id_for_label }}"
+                    >
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <div class="card shadow-sm mb-4">
+
+        <div
+            class="card-header
+                   d-flex
+                   justify-content-between
+                   align-items-center"
+        >
+
+            <strong>
+                <!-- Sección para agregar los medicamentos de la receta. -->
+                Medicamentos
+            </strong>
+
+            <button
+                type="button"
+                id="agregar-medicamento"
+                class="btn btn-sm
+                       btn-outline-primary"
+            >
+                Agregar medicamento
+            </button>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <!-- Incluye los datos que Django necesita para procesar varios medicamentos. -->
+            {{ detalles_formset.management_form }}
+
+
+            {% if detalles_formset.non_form_errors %}
+
+                <div class="alert alert-danger">
+
+                    {% for error in detalles_formset.non_form_errors %}
+
+                        <div>
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- Contenedor donde se muestran los medicamentos capturados. -->
+            <div id="medicamentos-container">
+
+                {% for form in detalles_formset %}
+
+                    <div
+                        class="medicamento-form
+                               border
+                               rounded
+                               p-3
+                               mb-3"
+                    >
+
+                        {{ form.id }}
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Medicamento
+                                </label>
+
+                                {{ form.medicamento }}
+
+                                {% for error in form.medicamento.errors %}
+                                    <div class="text-danger small">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Presentación
+                                </label>
+
+                                {{ form.presentacion }}
+
+                            </div>
+
+
+                            <div class="col-md-4 mb-3">
+
+                                <label class="form-label">
+                                    Dosis
+                                </label>
+
+                                {{ form.dosis }}
+
+                            </div>
+
+
+                            <div class="col-md-4 mb-3">
+
+                                <label class="form-label">
+                                    Vía de administración
+                                </label>
+
+                                {{ form.via_administracion }}
+
+                            </div>
+
+
+                            <div class="col-md-4 mb-3">
+
+                                <label class="form-label">
+                                    Frecuencia
+                                </label>
+
+                                {{ form.frecuencia }}
+
+                            </div>
+
+
+                            <div class="col-md-4 mb-3">
+
+                                <label class="form-label">
+                                    Duración
+                                </label>
+
+                                {{ form.duracion }}
+
+                            </div>
+
+
+                            <div class="col-md-8 mb-3">
+
+                                <label class="form-label">
+                                    Indicaciones
+                                </label>
+
+                                {{ form.indicaciones }}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Plantilla que JavaScript copia al agregar otro medicamento. -->
+            <template id="medicamento-template">
+
+                <div
+                    class="medicamento-form
+                           border
+                           rounded
+                           p-3
+                           mb-3"
+                >
+
+                    {{ detalles_formset.empty_form.id }}
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Medicamento
+                            </label>
+
+                            {{ detalles_formset.empty_form.medicamento }}
+
+                        </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Presentación
+                            </label>
+
+                            {{ detalles_formset.empty_form.presentacion }}
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Dosis
+                            </label>
+
+                            {{ detalles_formset.empty_form.dosis }}
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Vía de administración
+                            </label>
+
+                            {{ detalles_formset.empty_form.via_administracion }}
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Frecuencia
+                            </label>
+
+                            {{ detalles_formset.empty_form.frecuencia }}
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Duración
+                            </label>
+
+                            {{ detalles_formset.empty_form.duracion }}
+
+                        </div>
+
+
+                        <div class="col-md-8 mb-3">
+
+                            <label class="form-label">
+                                Indicaciones
+                            </label>
+
+                            {{ detalles_formset.empty_form.indicaciones }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </template>
+
+        </div>
+
+    </div>
+
+
+    <!-- Botones para guardar la receta o cancelar. -->
+    <div class="d-flex gap-2">
+
+        <button
+            type="submit"
+            class="btn btn-primary"
+        >
+            Guardar receta
+        </button>
+
+        <a
+            href="{% url 'consultas:detalle' consulta.pk %}"
+            class="btn btn-outline-secondary"
+        >
+            Cancelar
+        </a>
+
+    </div>
+
+</form>
+
+
+<!-- Código que permite agregar medicamentos al formulario sin recargar la página. -->
+<script>
+
+// Espera a que la pantalla termine de cargar antes de activar el botón.
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        // Obtiene el botón, el contenedor, la plantilla y el contador de medicamentos.
+        // Obtiene los elementos que se necesitan para agregar medicamentos.
+        const boton =
+            document.getElementById(
+                "agregar-medicamento"
+            );
+
+        const container =
+            document.getElementById(
+                "medicamentos-container"
+            );
+
+        const template =
+            document.getElementById(
+                "medicamento-template"
+            );
+
+        const totalForms =
+            document.getElementById(
+                "id_detalles-TOTAL_FORMS"
+            );
+
+
+        // Ejecuta este bloque cuando el usuario presiona Agregar medicamento.
+        boton.addEventListener(
+            "click",
+            function () {
+
+                // Obtiene el número del siguiente medicamento que se agregará.
+                const indice =
+                    parseInt(
+                        totalForms.value
+                    );
+
+                // Cambia la marca temporal por el número del nuevo medicamento.
+                const html =
+                    template.innerHTML.replaceAll(
+                        "__prefix__",
+                        indice
+                    );
+
+                // Inserta los campos del nuevo medicamento en la pantalla.
+                container.insertAdjacentHTML(
+                    "beforeend",
+                    html
+                );
+
+                // Actualiza el contador para que Django reciba todos los medicamentos.
+                totalForms.value =
+                    indice + 1;
+            }
+        );
+
+    }
+);
+
+</script>
+
+{% endblock %}

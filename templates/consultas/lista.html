@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+<!-- Pantalla que muestra y permite buscar las consultas médicas. -->
+
+{% block title %}
+    Consultas médicas
+{% endblock %}
+
+{% block content %}
+
+<!-- Encabezado de la lista de consultas. -->
+<div class="mb-4">
+    <h1>Consultas médicas</h1>
+    <p class="text-muted mb-0">Historial general de las consultas registradas en la plataforma.</p>
+</div>
+
+<!-- Formulario para buscar consultas por texto o fecha. -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get">
+            <div class="row g-3">
+                <div class="col-md-7">
+                    <label class="form-label" for="consulta-busqueda">Buscar</label>
+                    <input
+                        id="consulta-busqueda"
+                        type="text"
+                        name="q"
+                        value="{{ busqueda }}"
+                        class="form-control"
+                        placeholder="Paciente, expediente, médico o motivo"
+                    >
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label" for="consulta-fecha">Fecha</label>
+                    <input
+                        id="consulta-fecha"
+                        type="date"
+                        name="fecha"
+                        value="{{ fecha_filtro }}"
+                        class="form-control"
+                    >
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-outline-primary w-100" type="submit">Filtrar</button>
+                </div>
+            </div>
+        </form>
+
+        {% if busqueda or fecha_filtro %}
+            <div class="mt-3">
+                <a href="{% url 'consultas:lista' %}" class="btn btn-sm btn-outline-secondary">Limpiar filtros</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Contenedor de los resultados de búsqueda. -->
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if consultas %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Paciente</th>
+                            <th>Médico</th>
+                            <th>Motivo de consulta</th>
+                            <th>Diagnóstico principal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Recorre las consultas y muestra sus datos principales. -->
+                        {% for consulta in consultas %}
+                            <tr>
+                                <td>{{ consulta.fecha_hora|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'pacientes:expediente' consulta.expediente.paciente.pk %}">
+                                        {{ consulta.expediente.paciente.nombre_completo }}
+                                    </a>
+                                    <div class="small text-muted">{{ consulta.expediente.paciente.numero_expediente }}</div>
+                                </td>
+                                <td>{{ consulta.medico.usuario.get_full_name|default:consulta.medico.usuario.username }}</td>
+                                <td>{{ consulta.motivo_consulta|truncatechars:90 }}</td>
+                                <td>
+                                    {% for diagnostico in consulta.diagnosticos.all %}
+                                        <div>
+                                            {% if diagnostico.principal %}
+                                                <span class="badge bg-primary">Principal</span>
+                                            {% endif %}
+                                            {{ diagnostico.descripcion|truncatechars:70 }}
+                                        </div>
+                                    <!-- Muestra un aviso cuando no hay consultas que coincidan con la búsqueda. -->
+                                    {% empty %}
+                                        <span class="text-muted">Sin diagnóstico</span>
+                                    {% endfor %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'consultas:detalle' consulta.pk %}" class="btn btn-sm btn-outline-primary">Ver consulta</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p class="mb-1">No se encontraron consultas médicas.</p>
+                <p class="small mb-0">Puedes registrar una consulta desde el expediente clínico de un paciente.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

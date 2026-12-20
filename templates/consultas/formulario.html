@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+<!-- Pantalla para registrar una consulta y agregar sus datos relacionados. -->
+
+
+{% block title %}
+    Nueva consulta
+{% endblock %}
+
+
+{% block content %}
+
+<div class="mb-4">
+
+    <h1>Nueva consulta médica</h1>
+
+    <div class="text-muted">
+
+        {{ paciente.numero_expediente }}
+        -
+        {{ paciente.nombre_completo }}
+
+    </div>
+
+</div>
+
+
+<!-- Envía al servidor los datos de la consulta y sus formularios relacionados. -->
+<form method="post">
+
+    {% csrf_token %}
+
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+            <strong>
+                <!-- Sección para capturar los datos principales de la consulta. -->
+                Datos de la consulta
+            </strong>
+        </div>
+
+        <div class="card-body">
+
+            <!-- Muestra los campos del formulario principal. -->
+            {% for field in consulta_form %}
+
+                <div class="mb-3">
+
+                    <label
+                        class="form-label"
+                        for="{{ field.id_for_label }}"
+                    >
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                        <div
+                            class="text-danger small"
+                        >
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+
+            <strong>
+                <!-- Sección opcional para capturar las mediciones del paciente. -->
+                Signos vitales
+            </strong>
+
+            <span class="text-muted">
+                (opcionales)
+            </span>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row">
+
+                {% for field in signos_form %}
+
+                    <div class="col-md-4 mb-3">
+
+                        <label
+                            class="form-label"
+                            for="{{ field.id_for_label }}"
+                        >
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+
+                            <div
+                                class="text-danger small"
+                            >
+                                {{ error }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card shadow-sm mb-4">
+
+        <div
+            class="card-header
+                   d-flex
+                   justify-content-between
+                   align-items-center"
+        >
+
+            <strong>
+                <!-- Sección para registrar uno o varios diagnósticos. -->
+                Diagnósticos
+            </strong>
+
+            <button
+                type="button"
+                id="agregar-diagnostico"
+                class="btn btn-sm
+                       btn-outline-primary"
+            >
+                Agregar diagnóstico
+            </button>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <!-- Incluye los datos que Django necesita para procesar varios diagnósticos. -->
+            {{ diagnosticos_formset.management_form }}
+
+
+            {% if diagnosticos_formset.non_form_errors %}
+
+                <div class="alert alert-danger">
+
+                    {% for error in diagnosticos_formset.non_form_errors %}
+
+                        <div>
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- Contenedor donde aparecen los formularios de diagnóstico. -->
+            <div id="diagnosticos-container">
+
+                {% for form in diagnosticos_formset %}
+
+                    <div
+                        class="diagnostico-form
+                               border
+                               rounded
+                               p-3
+                               mb-3"
+                    >
+
+                        {{ form.id }}
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Diagnóstico
+                            </label>
+
+                            {{ form.descripcion }}
+
+                        </div>
+
+
+                        <div class="form-check">
+
+                            {{ form.principal }}
+
+                            <label
+                                class="form-check-label"
+                            >
+                                Diagnóstico principal
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Plantilla que JavaScript copia cuando se agrega otro diagnóstico. -->
+            <template id="diagnostico-template">
+
+                <div
+                    class="diagnostico-form
+                           border
+                           rounded
+                           p-3
+                           mb-3"
+                >
+
+                    {{ diagnosticos_formset.empty_form.id }}
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Diagnóstico
+                        </label>
+
+                        {{ diagnosticos_formset.empty_form.descripcion }}
+
+                    </div>
+
+                    <div class="form-check">
+
+                        {{ diagnosticos_formset.empty_form.principal }}
+
+                        <label
+                            class="form-check-label"
+                        >
+                            Diagnóstico principal
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </template>
+
+        </div>
+
+    </div>
+
+
+    <div class="card shadow-sm mb-4">
+
+        <div
+            class="card-header
+                   d-flex
+                   justify-content-between
+                   align-items-center"
+        >
+
+            <strong>
+                <!-- Sección para registrar los tratamientos e indicaciones. -->
+                Tratamientos
+            </strong>
+
+            <button
+                type="button"
+                id="agregar-tratamiento"
+                class="btn btn-sm
+                       btn-outline-primary"
+            >
+                Agregar tratamiento
+            </button>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <!-- Incluye los datos de control del grupo de formularios de tratamientos. -->
+            {{ tratamientos_formset.management_form }}
+
+
+            <div id="tratamientos-container">
+
+                {% for form in tratamientos_formset %}
+
+                    <div
+                        class="tratamiento-form
+                               border
+                               rounded
+                               p-3
+                               mb-3"
+                    >
+
+                        {{ form.id }}
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Tratamiento
+                            </label>
+
+                            {{ form.descripcion }}
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Indicaciones
+                            </label>
+
+                            {{ form.indicaciones }}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Plantilla que JavaScript utiliza para agregar otro tratamiento. -->
+            <template id="tratamiento-template">
+
+                <div
+                    class="tratamiento-form
+                           border
+                           rounded
+                           p-3
+                           mb-3"
+                >
+
+                    {{ tratamientos_formset.empty_form.id }}
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Tratamiento
+                        </label>
+
+                        {{ tratamientos_formset.empty_form.descripcion }}
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Indicaciones
+                        </label>
+
+                        {{ tratamientos_formset.empty_form.indicaciones }}
+
+                    </div>
+
+                </div>
+
+            </template>
+
+        </div>
+
+    </div>
+
+
+    <!-- Botones para guardar la consulta o cancelar el registro. -->
+    <div class="d-flex gap-2">
+
+        <button
+            type="submit"
+            class="btn btn-primary"
+        >
+            Guardar consulta
+        </button>
+
+
+        <a
+            href="{% url 'pacientes:expediente' paciente.pk %}"
+            class="btn btn-outline-secondary"
+        >
+            Cancelar
+        </a>
+
+    </div>
+
+</form>
+
+
+<!-- Código que agrega diagnósticos y tratamientos sin recargar la página. -->
+<script>
+
+// Espera a que la pantalla termine de cargar antes de activar los botones.
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        // Función reutilizable que copia una plantilla y actualiza el contador de formularios.
+        // Agrega un nuevo bloque de campos al formulario indicado.
+        function agregarFormulario(
+            botonId,
+            containerId,
+            templateId,
+            prefix
+        ) {
+
+            const boton =
+                document.getElementById(
+                    botonId
+                );
+
+            const container =
+                document.getElementById(
+                    containerId
+                );
+
+            const template =
+                document.getElementById(
+                    templateId
+                );
+
+            const totalForms =
+                document.getElementById(
+                    `id_${prefix}-TOTAL_FORMS`
+                );
+
+
+            // Ejecuta este bloque cuando el usuario presiona el botón para agregar.
+            boton.addEventListener(
+                "click",
+                function () {
+
+                    // Obtiene el número del siguiente formulario que se agregará.
+                    const indice =
+                        parseInt(
+                            totalForms.value
+                        );
+
+                    // Cambia la marca temporal por el número del nuevo formulario.
+                    const html =
+                        template.innerHTML.replaceAll(
+                            "__prefix__",
+                            indice
+                        );
+
+                    // Inserta el nuevo formulario dentro de la pantalla.
+                    container.insertAdjacentHTML(
+                        "beforeend",
+                        html
+                    );
+
+                    // Actualiza el contador para que Django reciba todos los formularios.
+                    totalForms.value =
+                        indice + 1;
+                }
+            );
+        }
+
+
+        agregarFormulario(
+            "agregar-diagnostico",
+            "diagnosticos-container",
+            "diagnostico-template",
+            "diagnosticos"
+        );
+
+
+        agregarFormulario(
+            "agregar-tratamiento",
+            "tratamientos-container",
+            "tratamiento-template",
+            "tratamientos"
+        );
+
+    }
+);
+
+</script>
+
+{% endblock %}

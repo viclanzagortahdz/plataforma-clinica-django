@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+<!-- Pantalla que presenta la información y medicamentos de una receta. -->
+
+
+{% block title %}
+    {{ receta.folio }}
+{% endblock %}
+
+
+{% block content %}
+
+<div
+    class="d-flex
+           justify-content-between
+           align-items-center
+           mb-4"
+>
+
+    <div>
+
+        <!-- Encabezado con el folio y los accesos al PDF y a la consulta. -->
+        <h1>Receta médica</h1>
+
+        <div class="text-muted">
+            {{ receta.folio }}
+        </div>
+
+    </div>
+
+
+    <div class="d-flex gap-2">
+
+        <a
+            href="{% url 'recetas:pdf' receta.pk %}"
+            target="_blank"
+            class="btn btn-primary"
+        >
+            Ver PDF
+        </a>
+
+        <a
+            href="{% url 'consultas:detalle' consulta.pk %}"
+            class="btn btn-outline-secondary"
+        >
+            Volver a consulta
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+        <strong>
+            <!-- Muestra los datos del paciente, médico y fecha de emisión. -->
+            Información
+        </strong>
+    </div>
+
+    <div class="card-body">
+
+        <p>
+            <strong>Paciente:</strong>
+            {{ paciente.nombre_completo }}
+        </p>
+
+        <p>
+            <strong>Expediente:</strong>
+            {{ paciente.numero_expediente }}
+        </p>
+
+        <p>
+            <strong>Médico:</strong>
+            {{ consulta.medico.usuario.get_full_name }}
+        </p>
+
+        <p>
+            <strong>Cédula profesional:</strong>
+            {{ consulta.medico.cedula_profesional }}
+        </p>
+
+        <p class="mb-0">
+            <strong>Fecha:</strong>
+            {{ receta.fecha_emision|date:"d/m/Y H:i" }}
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+        <strong>
+            Medicamentos
+        </strong>
+    </div>
+
+    <div class="card-body">
+
+        <!-- Recorre y presenta los medicamentos de la receta. -->
+        {% for detalle in receta.detalles.all %}
+
+            <div class="border-bottom pb-3 mb-3">
+
+                <h5>
+                    {{ detalle.medicamento }}
+                </h5>
+
+                {% if detalle.presentacion %}
+
+                    <div>
+                        <strong>Presentación:</strong>
+                        {{ detalle.presentacion }}
+                    </div>
+
+                {% endif %}
+
+                <div>
+                    <strong>Dosis:</strong>
+                    {{ detalle.dosis }}
+                </div>
+
+                {% if detalle.via_administracion %}
+
+                    <div>
+                        <strong>Vía:</strong>
+                        {{ detalle.via_administracion }}
+                    </div>
+
+                {% endif %}
+
+                <div>
+                    <strong>Frecuencia:</strong>
+                    {{ detalle.frecuencia }}
+                </div>
+
+                <div>
+                    <strong>Duración:</strong>
+                    {{ detalle.duracion }}
+                </div>
+
+                {% if detalle.indicaciones %}
+
+                    <div>
+                        <strong>Indicaciones:</strong>
+                        {{ detalle.indicaciones }}
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<!-- Muestra las indicaciones generales cuando existen. -->
+{% if receta.indicaciones_generales %}
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <strong>
+                Indicaciones generales
+            </strong>
+        </div>
+
+        <div class="card-body">
+            {{ receta.indicaciones_generales }}
+        </div>
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+<!-- Pantalla para registrar o editar los datos de un paciente. -->
+
+
+{% block title %}
+    {{ titulo }}
+{% endblock %}
+
+
+{% block content %}
+
+<div class="row">
+
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm">
+
+            <div class="card-header">
+
+                <h4 class="mb-0">
+                    {{ titulo }}
+                </h4>
+
+            </div>
+
+            <div class="card-body">
+
+                <!-- Envía los datos personales del paciente al servidor. -->
+                <form method="post">
+
+                    {% csrf_token %}
+
+
+                    <!-- Muestra errores generales antes de presentar los campos. -->
+                    {% if form.non_field_errors %}
+
+                        <div class="alert alert-danger">
+
+                            {{ form.non_field_errors }}
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <div class="row">
+
+                        <!-- Recorre los campos y muestra cada uno con su etiqueta. -->
+                        {% for field in form %}
+
+                            <div class="col-md-6 mb-3">
+
+                                <!-- Ajusta la presentación de los campos que son casillas de selección. -->
+                                {% if field.field.widget.input_type == "checkbox" %}
+
+                                    <div class="form-check mt-4">
+
+                                        {{ field }}
+
+                                        <label
+                                            class="form-check-label"
+                                            for="{{ field.id_for_label }}"
+                                        >
+                                            {{ field.label }}
+                                        </label>
+
+                                    </div>
+
+                                {% else %}
+
+                                    <label
+                                        class="form-label"
+                                        for="{{ field.id_for_label }}"
+                                    >
+                                        {{ field.label }}
+                                    </label>
+
+                                    {{ field }}
+
+                                {% endif %}
+
+
+                                {% if field.errors %}
+
+                                    <div class="text-danger small">
+
+                                        {{ field.errors }}
+
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- Botones para guardar el paciente o cancelar. -->
+                    <div class="d-flex gap-2">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            Guardar
+                        </button>
+
+                        <a
+                            href="{% url 'pacientes:lista' %}"
+                            class="btn btn-outline-secondary"
+                        >
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

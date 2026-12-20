@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+<!-- Pantalla que presenta la información completa de una consulta médica. -->
+
+
+{% block title %}
+    Consulta médica
+{% endblock %}
+
+
+{% block content %}
+
+<div
+    class="d-flex
+           justify-content-between
+           align-items-center
+           mb-4"
+>
+
+    <div>
+
+        <!-- Encabezado con el paciente y el acceso para volver al expediente. -->
+        <h1>Consulta médica</h1>
+
+        <div class="text-muted">
+
+            {{ paciente.numero_expediente }}
+            -
+            {{ paciente.nombre_completo }}
+
+        </div>
+
+    </div>
+
+
+    <a
+        href="{% url 'pacientes:expediente' paciente.pk %}"
+        class="btn btn-outline-secondary"
+    >
+        Volver al expediente
+    </a>
+
+</div>
+
+<div class="d-flex gap-2">
+
+    <a
+        href="{% url 'recetas:crear' consulta.pk %}"
+        class="btn btn-primary"
+    >
+        Nueva receta
+    </a>
+
+    <a
+        href="{% url 'pacientes:expediente' paciente.pk %}"
+        class="btn btn-outline-secondary"
+    >
+        Volver al expediente
+    </a>
+
+</div>
+
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+        <!-- En esta tarjeta se presentan los datos principales de la consulta. -->
+        <strong>
+            Información de la consulta
+        </strong>
+    </div>
+
+
+    <div class="card-body">
+
+        <p>
+            <strong>Fecha:</strong>
+            {{ consulta.fecha_hora|date:"d/m/Y H:i" }}
+        </p>
+
+        <p>
+            <strong>Médico:</strong>
+            {{ consulta.medico.usuario.get_full_name }}
+        </p>
+
+        <p>
+            <strong>Motivo:</strong>
+            {{ consulta.motivo_consulta }}
+        </p>
+
+        <p>
+            <strong>Síntomas:</strong>
+            {{ consulta.sintomas|default:"No registrados" }}
+        </p>
+
+        <p>
+            <strong>Exploración física:</strong>
+            {{ consulta.exploracion_fisica|default:"No registrada" }}
+        </p>
+
+        <p class="mb-0">
+            <strong>Observaciones:</strong>
+            {{ consulta.observaciones|default:"Sin observaciones" }}
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+        <strong>
+            Signos vitales
+        </strong>
+    </div>
+
+
+    <div class="card-body">
+
+        <!-- Muestra las mediciones si se registraron signos vitales. -->
+        {% if signos %}
+
+            <div class="row">
+
+                <div class="col-md-3 mb-3">
+                    <strong>Peso</strong>
+                    <div>
+                        {{ signos.peso_kg|default:"-" }} kg
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <strong>Estatura</strong>
+                    <div>
+                        {{ signos.estatura_cm|default:"-" }} cm
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <strong>Temperatura</strong>
+                    <div>
+                        {{ signos.temperatura_c|default:"-" }} °C
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <strong>Presión arterial</strong>
+                    <div>
+                        {{ signos.presion_sistolica|default:"-" }}
+                        /
+                        {{ signos.presion_diastolica|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <strong>Frecuencia cardiaca</strong>
+                    <div>
+                        {{ signos.frecuencia_cardiaca|default:"-" }} lpm
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <strong>Frecuencia respiratoria</strong>
+                    <div>
+                        {{ signos.frecuencia_respiratoria|default:"-" }} rpm
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <strong>SpO₂</strong>
+                    <div>
+                        {{ signos.saturacion_oxigeno|default:"-" }} %
+                    </div>
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <p class="text-muted mb-0">
+                No se registraron signos vitales.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+        <strong>
+            Diagnósticos
+        </strong>
+    </div>
+
+    <div class="card-body">
+
+        <!-- Recorre los diagnósticos asociados a la consulta. -->
+        {% for diagnostico in consulta.diagnosticos.all %}
+
+            <div class="mb-2">
+
+                {% if diagnostico.principal %}
+
+                    <span class="badge bg-primary">
+                        Principal
+                    </span>
+
+                {% endif %}
+
+                {{ diagnostico.descripcion }}
+
+            </div>
+
+        {% empty %}
+
+            <p class="text-muted mb-0">
+                No existen diagnósticos.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<div class="card shadow-sm">
+
+    <div class="card-header">
+        <strong>
+            Tratamientos
+        </strong>
+    </div>
+
+    <div class="card-body">
+
+        <!-- Muestra los tratamientos e indicaciones registrados. -->
+        {% for tratamiento in consulta.tratamientos.all %}
+
+            <div class="border-bottom pb-3 mb-3">
+
+                <strong>
+                    {{ tratamiento.descripcion }}
+                </strong>
+
+                {% if tratamiento.indicaciones %}
+
+                    <div class="text-muted mt-1">
+                        {{ tratamiento.indicaciones }}
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <p class="text-muted mb-0">
+                No existen tratamientos registrados.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<div class="card-body">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>Folio</th>
+                    <th>Fecha</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <!-- Muestra las recetas relacionadas y permite abrir su detalle o PDF. -->
+                {% for receta in consulta.recetas.all %}
+
+                    <tr>
+
+                        <td>
+                            {{ receta.folio }}
+                        </td>
+
+                        <td>
+                            {{ receta.fecha_emision|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td class="text-end">
+
+                            <a
+                                href="{% url 'recetas:detalle' receta.pk %}"
+                                class="btn btn-sm btn-outline-primary"
+                            >
+                                Ver
+                            </a>
+
+                            <a
+                                href="{% url 'recetas:pdf' receta.pk %}"
+                                target="_blank"
+                                class="btn btn-sm btn-outline-secondary"
+                            >
+                                PDF
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="3"
+                            class="text-muted"
+                        >
+                            Esta consulta no tiene
+                            recetas registradas.
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="card shadow-sm mt-4">
+
+    <div class="card-header">
+
+        <strong>
+            Recetas médicas
+        </strong>
+
+    </div>
+
+{% endblock %}

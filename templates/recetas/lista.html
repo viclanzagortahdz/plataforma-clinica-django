@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+<!-- Pantalla que muestra y permite buscar las recetas registradas. -->
+
+{% block title %}
+    Recetas médicas
+{% endblock %}
+
+{% block content %}
+
+<!-- Encabezado de la lista de recetas. -->
+<div class="mb-4">
+    <h1>Recetas médicas</h1>
+    <p class="text-muted mb-0">Consulta las recetas registradas y visualiza sus documentos PDF.</p>
+</div>
+
+<!-- Formulario para buscar recetas por folio, paciente, medicamento o fecha. -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get">
+            <div class="row g-3">
+                <div class="col-md-7">
+                    <label class="form-label" for="receta-busqueda">Buscar</label>
+                    <input
+                        id="receta-busqueda"
+                        type="text"
+                        name="q"
+                        value="{{ busqueda }}"
+                        class="form-control"
+                        placeholder="Folio, paciente, expediente o medicamento"
+                    >
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label" for="receta-fecha">Fecha de emisión</label>
+                    <input
+                        id="receta-fecha"
+                        type="date"
+                        name="fecha"
+                        value="{{ fecha_filtro }}"
+                        class="form-control"
+                    >
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-outline-primary w-100" type="submit">Filtrar</button>
+                </div>
+            </div>
+        </form>
+
+        {% if busqueda or fecha_filtro %}
+            <div class="mt-3">
+                <a href="{% url 'recetas:lista' %}" class="btn btn-sm btn-outline-secondary">Limpiar filtros</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Contenedor de la tabla de recetas encontradas. -->
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if recetas %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Fecha de emisión</th>
+                            <th>Paciente</th>
+                            <th>Consulta</th>
+                            <th>Medicamentos</th>
+                            <th>Médico</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Recorre las recetas y muestra sus datos y medicamentos. -->
+                        {% for receta in recetas %}
+                            <tr>
+                                <td><strong>{{ receta.folio|default:"Pendiente" }}</strong></td>
+                                <td>{{ receta.fecha_emision|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'pacientes:expediente' receta.consulta.expediente.paciente.pk %}">
+                                        {{ receta.consulta.expediente.paciente.nombre_completo }}
+                                    </a>
+                                    <div class="small text-muted">{{ receta.consulta.expediente.paciente.numero_expediente }}</div>
+                                </td>
+                                <td>
+                                    <a href="{% url 'consultas:detalle' receta.consulta.pk %}">
+                                        {{ receta.consulta.fecha_hora|date:"d/m/Y H:i" }}
+                                    </a>
+                                    <div class="small text-muted">{{ receta.consulta.motivo_consulta|truncatechars:55 }}</div>
+                                </td>
+                                <td>
+                                    {% for detalle in receta.detalles.all %}
+                                        <div>{{ detalle.medicamento }}</div>
+                                    <!-- Muestra un aviso cuando no existen recetas que coincidan con la búsqueda. -->
+                                    {% empty %}
+                                        <span class="text-muted">Sin medicamentos</span>
+                                    {% endfor %}
+                                </td>
+                                <td>{{ receta.consulta.medico.usuario.get_full_name|default:receta.consulta.medico.usuario.username }}</td>
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a href="{% url 'recetas:detalle' receta.pk %}" class="btn btn-sm btn-outline-primary">Ver</a>
+                                        <a href="{% url 'recetas:pdf' receta.pk %}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">PDF</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p class="mb-1">No se encontraron recetas médicas.</p>
+                <p class="small mb-0">Las recetas se generan desde el detalle de una consulta médica.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

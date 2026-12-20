@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+<!-- Pantalla con la información clínica, antecedentes y consultas del paciente. -->
+
+
+{% block title %}
+    Expediente clínico
+{% endblock %}
+
+
+{% block content %}
+
+<div
+    class="d-flex justify-content-between
+           align-items-center mb-4"
+>
+
+    <div>
+
+        <!-- Encabezado que identifica el expediente y al paciente. -->
+        <h1>Expediente clínico</h1>
+
+        <div class="text-muted">
+
+            {{ paciente.numero_expediente }}
+            -
+            {{ paciente.nombre_completo }}
+
+        </div>
+
+    </div>
+
+
+    <a
+        href="{% url 'pacientes:detalle' paciente.pk %}"
+        class="btn btn-outline-secondary"
+    >
+        Volver al paciente
+    </a>
+
+</div>
+
+
+<div class="card shadow-sm mb-4">
+
+    <div
+        class="card-header
+               d-flex
+               justify-content-between
+               align-items-center"
+    >
+
+        <strong>
+            <!-- Sección con tipo sanguíneo y observaciones generales. -->
+            Información clínica general
+        </strong>
+
+        <a
+            href="{% url 'pacientes:editar_expediente' paciente.pk %}"
+            class="btn btn-sm btn-primary"
+        >
+            Editar
+        </a>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Tipo sanguíneo
+                </strong>
+
+                <div>
+                    {{ expediente.tipo_sanguineo|default:"No registrado" }}
+                </div>
+
+            </div>
+
+
+            <div class="col-md-8 mb-3">
+
+                <strong>
+                    Observaciones generales
+                </strong>
+
+                <div>
+                    {{ expediente.observaciones_generales|default:"Sin observaciones" }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="card shadow-sm mb-4">
+
+    <div
+        class="card-header
+               d-flex
+               justify-content-between
+               align-items-center"
+    >
+
+        <strong>
+            <!-- Sección que lista los antecedentes del paciente. -->
+            Antecedentes clínicos
+        </strong>
+
+        <a
+            href="{% url 'pacientes:crear_antecedente' paciente.pk %}"
+            class="btn btn-sm btn-primary"
+        >
+            Agregar antecedente
+        </a>
+
+    </div>
+
+
+    <div class="card-body">
+
+        {% if antecedentes %}
+
+            <div class="table-responsive">
+
+                <table
+                    class="table
+                           table-hover
+                           align-middle"
+                >
+
+                    <thead>
+
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th>Registro</th>
+                            <th></th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <!-- Recorre los antecedentes y muestra su estado y opciones. -->
+                        {% for antecedente in antecedentes %}
+
+                            <tr>
+
+                                <td>
+                                    {{ antecedente.get_tipo_display }}
+                                </td>
+
+                                <td>
+                                    {{ antecedente.descripcion }}
+                                </td>
+
+                                <td>
+
+                                    {% if antecedente.activo %}
+
+                                        <span class="badge bg-success">
+                                            Activo
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-secondary">
+                                            Inactivo
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ antecedente.fecha_registro|date:"d/m/Y" }}
+                                </td>
+
+                                <td class="text-end">
+
+                                    <a
+                                        href="{% url 'pacientes:editar_antecedente' paciente.pk antecedente.pk %}"
+                                        class="btn btn-sm
+                                               btn-outline-primary"
+                                    >
+                                        Editar
+                                    </a>
+
+
+                                    <form
+                                        method="post"
+                                        action="{% url 'pacientes:estado_antecedente' paciente.pk antecedente.pk %}"
+                                        class="d-inline"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-sm
+                                                   btn-outline-secondary"
+                                        >
+
+                                            {% if antecedente.activo %}
+                                                Desactivar
+                                            {% else %}
+                                                Activar
+                                            {% endif %}
+
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="text-muted mb-0">
+                No existen antecedentes clínicos registrados.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<div
+    class="card-header
+           d-flex
+           justify-content-between
+           align-items-center"
+>
+
+    <strong>
+        <!-- Sección donde se presenta el historial de consultas. -->
+        Historial de consultas
+    </strong>
+
+    <a
+        href="{% url 'consultas:crear' paciente.pk %}"
+        class="btn btn-sm btn-primary"
+    >
+        Nueva consulta
+    </a>
+
+</div>
+
+
+    <div class="card-body">
+
+        {% if consultas %}
+
+            <div class="table-responsive">
+
+                <table
+                    class="table
+                           table-hover
+                           align-middle"
+                >
+
+                    <thead>
+
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Médico</th>
+                            <th>Motivo</th>
+                            <th>Diagnóstico</th>
+                            <th></th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <!-- Recorre las consultas relacionadas con el expediente. -->
+                        {% for consulta in consultas %}
+
+                            <td class="text-end">
+
+                                <a
+                                    href="{% url 'consultas:detalle' consulta.pk %}"
+                                    class="btn btn-sm btn-outline-primary"
+                                >
+                                    Ver
+                                </a>
+
+                            </td>
+
+                            <tr>
+
+                                <td>
+                                    {{ consulta.fecha_hora|date:"d/m/Y H:i" }}
+                                </td>
+
+                                <td>
+                                    {{ consulta.medico.usuario.get_full_name }}
+                                </td>
+
+                                <td>
+                                    {{ consulta.motivo_consulta }}
+                                </td>
+
+                                <td>
+
+                                    {% for diagnostico in consulta.diagnosticos.all %}
+
+                                        {% if diagnostico.principal %}
+
+                                            {{ diagnostico.descripcion }}
+
+                                        {% endif %}
+
+                                    {% empty %}
+
+                                        Sin diagnóstico registrado.
+
+                                    {% endfor %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="text-muted mb-0">
+                Este paciente todavía no tiene consultas registradas.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
